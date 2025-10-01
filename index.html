@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Machine of Everything</title>
+    <style>
+        body {
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif; /* Added Chinese font */
+            background-color: #f0f0f0;
+            color: #333;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            cursor: pointer; 
+        }
+
+        .book-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative; /* For the button */
+        }
+        
+        #lang-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            z-index: 10;
+        }
+
+        #book-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+        }
+
+        #book-content {
+            text-align: left;
+            margin-top: 1rem;
+            /* white-space: pre-wrap; REMOVED to allow HTML rendering */
+            line-height: 1.8;
+            font-size: 1.1em;
+            overflow-y: auto;
+            max-height: 50vh;
+            padding-right: 15px;
+        }
+
+        h1, h2, p {
+            margin: 0.5rem 0;
+        }
+        
+        a { /* Style for the new link */
+            color: #007bff;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        #title, #author {
+            color: #222;
+        }
+        
+        #page-number {
+            font-weight: bold;
+            color: #666;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <button id="lang-toggle">Chinese</button>
+        <h1 id="title"></h1>
+        <h2 id="author"></h2>
+        <img id="book-image" src="" alt="Book Image">
+        <p id="book-content"></p>
+        <p id="page-number"></p>
+    </div>
+
+    <script>
+        const ALL_BOOK_DATA = {
+  "en": {
+    "1": "Ada was a brilliant mathematician, a master of numbers and equations. She had been given a great task: to fix the Grand Machine. But she was stuck on a single, stubborn gear that refused to turn, no matter what formula she applied.",
+    "2": "She tried every tool in her kit, every theorem she knew by heart. She pushed and pulled, she calculated the torque and the friction, but the gear remained locked in place. Ada sighed, her shoulders slumping in defeat.",
+    "3": "A quiet man named Silas, who had cared for the machine for many years, walked over to her. He didn't offer a tool or a formula. He simply stood and watched the machine, his gaze moving across its many parts.",
+    "4": "\"You are looking at one part,\" Silas said softly. \"But the machine is a system. The problem is never just in one place.\" He pointed to a small, unassuming lever far across the workshop floor.",
+    "5": "Ada looked from the stubborn gear to the distant lever. It seemed impossible that a part so far away could affect the one right in front of her. But Silas's eyes held a gentle wisdom, and she decided to trust him.",
+    "6": "She walked across the vast workshop, the floor echoing with each step. The machine stretched out on all sides, a labyrinth of interconnected parts. She reached the lever and placed her hand on it.",
+    "7": "With a deep breath, she pulled the lever. A soft click echoed through the workshop. A small pulley began to turn, and a rope attached to it started to move.",
+    "8": "The movement traveled along the rope to a series of gears, which began to spin. The spinning gears activated a piston, which pushed a rod, which turned a wheel. The entire machine began to hum with a quiet energy.",
+    "9": "Finally, the energy reached the stubborn gear. With a gentle click, it came loose and began to spin, perfectly in sync with all the other parts of the machine.",
+    "10": "Ada looked at the machine, now a symphony of motion and light. She realized that the solution wasn't in the single part, but in understanding the whole system. Her mind, once focused on the smallest detail, now saw the grand, beautiful design of everything.",
+    "11": "URL:Next Book - Creative Thinking:https://creativethinkingbook.netlify.app",
+    "title": "The Machine of Everything",
+    "author": "By AI"
+  },
+  "zh": {
+    "1": "艾达是一位才华横溢的数学家，精通数字和方程式 。她肩负着一项重大的任务：修复大机器 。但她被一个顽固的齿轮困住了，无论她套用什么公式，它都拒绝转动。",
+    "2": "她尝试了工具箱里所有的工具，试遍了她烂熟于心的每一个定理 。她又推又拉，计算了扭矩和摩擦力，但齿轮仍然锁死在原地。艾达叹了口气，肩膀沮丧地垮了下来。",
+    "3": "一个名叫塞拉斯的安静男人走了过来，他已照看这台机器多年 。他没有提供工具或公式。他只是站在那里观察机器，目光扫过它众多的部件。",
+    "4": "“你只盯着一个部件看，”塞拉斯轻声说。“但这台机器是一个系统。问题从来都不只在一个地方。”他指向一个位于车间地板远处的、毫不起眼的小拉杆。",
+    "5": "艾达的目光从那个顽固的齿轮移向远处的拉杆。一个如此遥远的部件能影响到眼前的这个，似乎是不可能的。但塞拉斯的眼神中蕴含着一种温和的智慧，她决定相信他。",
+    "6": "她穿过广阔的车间，每一步都回响在地板上。机器在四周延伸，像一个相互连接的部件组成的迷宫。她走到拉杆前，将手放了上去。",
+    "7": "她深吸一口气，拉动了拉杆。一声轻微的“咔哒”声响彻车间。一个小滑轮开始转动，一根附着在上面的绳子也开始移动。",
+    "8": "运动沿着绳子传递给一系列齿轮，它们开始旋转。旋转的齿轮激活了一个活塞，活塞推动了一根连杆，连杆又转动了一个轮子。整台机器开始发出一种安静的嗡嗡声。",
+    "9": "最终，这股能量传到了那个顽固的齿轮。随着一声轻柔的“咔哒”声，它松脱了，开始完美地与其他所有部件同步旋转。",
+    "10": "艾达看着这台机器，它现在是运动与光线的交响乐。她意识到，解决方案不在于单个部件，而在于理解整个系统。她的心神，一度专注于最小的细节，现在看到了万物的宏大而精美的设计。",
+    "11": "URL:Next Book - Creative Thinking:https://creativethinkingbook.netlify.app",
+    "title": "万物之机",
+    "author": "作者： 人工智能"
+  }
+};
+        
+        const synth = window.speechSynthesis;
+        let currentLang = 'en'; // Default language is English
+        let currentPage = -1; // -1 for cover
+
+        // Mapping language codes to speech voices
+        const VOICE_MAP = {
+            'en': 'en-US',
+            'zh': 'zh-CN' 
+        };
+        
+        function speakContent(text) {
+            if (!synth) {
+                console.warn("Speech synthesis not supported.");
+                return;
+            }
+            
+            if (synth.speaking) {
+                synth.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Set the language voice based on the current locale
+            const voiceCode = VOICE_MAP[currentLang];
+            const voices = synth.getVoices();
+            const selectedVoice = voices.find(voice => voice.lang === voiceCode) || null;
+            
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            } else {
+                // Fallback: set the language tag
+                utterance.lang = voiceCode;
+            }
+
+            synth.speak(utterance);
+        }
+        
+        function stopSpeaking() {
+            if (synth && synth.speaking) {
+                synth.cancel();
+            }
+        }
+
+        function getBookData() {
+            return ALL_BOOK_DATA[currentLang];
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const imageElement = document.getElementById('book-image');
+            const contentElement = document.getElementById('book-content');
+            const titleElement = document.getElementById('title');
+            const authorElement = document.getElementById('author');
+            const pageNumberElement = document.getElementById('page-number');
+            const langToggleButton = document.getElementById('lang-toggle');
+
+            // --- Function to toggle language ---
+            function toggleLanguage() {
+                currentLang = currentLang === 'en' ? 'zh' : 'en';
+                
+                // --- Core Change 1: Update button text based on the TARGET language ---
+                if (currentLang === 'zh') {
+                    langToggleButton.textContent = '英文'; // Book is now in Chinese, button offers English
+                } else {
+                    langToggleButton.textContent = 'Chinese'; // Book is now in English, button offers Chinese
+                }
+                
+                // --- Core Change 2: DO NOT reset currentPage, keeping the current page index ---
+                
+                updateUI();
+            }
+            
+            langToggleButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleLanguage();
+            });
+            
+            // Set initial button state (English mode, button says "Chinese")
+            langToggleButton.textContent = 'Chinese'; 
+
+            function updateUI() {
+                const bookData = getBookData();
+                const bookKeys = Object.keys(bookData);
+                const totalTextPages = bookKeys.filter(key => !isNaN(parseInt(key))).length;
+                
+                // Adjust currentPage if it exceeds the maximum number of pages in the new language
+                if (currentPage > totalTextPages) {
+                    currentPage = totalTextPages;
+                }
+
+                const isCoverPage = currentPage === -1;
+                const isEndPage = currentPage === totalTextPages;
+
+                let imagePath, content, title, author, pageText;
+
+                // --- 1. Determine Content and Metadata ---
+                if (isCoverPage) {
+                    title = bookData.title || 'Untitled';
+                    author = bookData.author || '';
+                    imagePath = `images/${bookData.cover || 'cover.png'}`;
+                    content = bookData.cover_text || '';
+                    pageText = '';
+                } else if (isEndPage) {
+                    title = bookData.title;
+                    author = bookData.author;
+                    imagePath = `images/end.png`;
+                    content = bookData.end || '';
+                    pageText = currentLang === 'en' ? 'End Page' : '结束页';
+                } else {
+                    const pageKey = (currentPage + 1).toString();
+                    title = '';
+                    author = '';
+                    imagePath = `images/${pageKey}.png`;
+                    content = bookData[pageKey] || '';
+                    pageText = `${currentLang === 'en' ? 'Page' : '页'} ${pageKey} ${currentLang === 'en' ? 'of' : '共'} ${totalTextPages}`;
+                }
+                
+                // --- 2. Update DOM Elements ---
+                titleElement.style.display = isCoverPage ? 'block' : 'none';
+                authorElement.style.display = isCoverPage ? 'block' : 'none';
+
+                titleElement.textContent = bookData.title;
+                authorElement.textContent = bookData.author;
+                imageElement.src = imagePath;
+                pageNumberElement.textContent = pageText;
+                
+                // --- NEW LINK RENDERING LOGIC ---
+                const linkPrefix = 'URL:';
+                let speechText;
+
+                if (content.startsWith(linkPrefix)) {
+                    // Content format: URL:Link Text:https://example.com
+                    const linkParts = content.substring(linkPrefix.length).split(':');
+                    
+                    // We expect two parts: Link Text (part 0) and the URL (part 1)
+                    if (linkParts.length >= 2) {
+                        const linkText = linkParts[0].trim();
+                        // The rest of the parts are the full URL (in case it contains more colons)
+                        const url = linkParts.slice(1).join(':').trim(); 
+
+                        // Create the HTML link element
+                        contentElement.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">${linkText}</a>`;
+                        
+                        // Set speech text to announce the link
+                        speechText = currentLang === 'en' 
+                            ? `Check out the link: ${linkText}` 
+                            : `请查看链接: ${linkText}`;
+
+                        // Add back pre-wrap for non-link content to maintain original formatting
+                        contentElement.style.whiteSpace = 'normal'; 
+                    } else {
+                         // Fallback if the link format is invalid, treat as regular text
+                         contentElement.textContent = content;
+                         contentElement.style.whiteSpace = 'pre-wrap';
+                         speechText = content;
+                    }
+                } else {
+                    // Regular text page content
+                    contentElement.textContent = content;
+                    contentElement.style.whiteSpace = 'pre-wrap';
+                    
+                    // --- 3. Speech Logic for regular content ---
+                    if (isCoverPage) {
+                        speechText = `${bookData.title}. By ${bookData.author}. ${content}`;
+                    } else {
+                        speechText = content;
+                    }
+                }
+                
+                stopSpeaking();
+                speakContent(speechText);
+            }
+
+            function changePage(direction) {
+                const bookData = getBookData();
+                const totalTextPages = Object.keys(bookData).filter(key => !isNaN(parseInt(key))).length;
+                let newPage = currentPage + direction;
+
+                // Looping Logic (End Page to Cover Page)
+                if (direction === 1) { 
+                    if (newPage > totalTextPages) {
+                        newPage = -1; 
+                    }
+                } else if (direction === -1) { 
+                    if (newPage < -1) {
+                        return;
+                    }
+                }
+                
+                if (newPage >= -1 && newPage <= totalTextPages) {
+                    currentPage = newPage;
+                    updateUI();
+                }
+            }
+
+            // --- Navigation Event Handlers (Click and Keypress) ---
+            document.body.addEventListener('click', (event) => {
+                if (event.target.id === 'lang-toggle' || event.target.tagName === 'A') return;
+
+                const isRightSide = event.clientX > window.innerWidth / 2;
+                if (isRightSide) {
+                    changePage(1);
+                } else {
+                    if (currentPage > -1) {
+                        changePage(-1);
+                    }
+                }
+            });
+
+            document.body.addEventListener('keyup', (event) => {
+                const isNextKey = event.key === 'Enter' || event.keyCode === 13 || event.key === 'ArrowRight' || event.keyCode === 39;
+                const isPreviousKey = event.key === 'ArrowLeft' || event.keyCode === 37;
+
+                if (isNextKey) {
+                    changePage(1);
+                } else if (isPreviousKey) {
+                    if (currentPage > -1) {
+                        changePage(-1);
+                    }
+                }
+            });
+            
+            updateUI(); // Initial UI setup
+        });
+    </script>
+</body>
+</html>
